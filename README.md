@@ -281,27 +281,6 @@ Users should avoid sending confidential screen content to external AI providers.
 
 ---
 
-## Development Status
-
-SVARA AI is currently under active development.
-
-The repository includes the desktop application, AI backend, voice processing, screen capture, floating interface, and automated tests.
-
-However, not every feature has been verified on real Windows hardware.
-
-Areas requiring further testing and improvement include:
-
-- Real-world microphone recording and speech recognition.
-- End-to-end Gemini API integration.
-- Windows global keyboard shortcut and system tray behaviour.
-- Screen capture exclusion and privacy behaviour.
-- Text-to-speech output on Windows.
-- Windows executable packaging and distribution.
-
-Features and implementation details may change as development progresses.
-
----
-
 ## 🚧 Development Status
 
 SVARA AI is currently under active development. The core desktop assistant functionality has been implemented, and further improvements are being made to enhance reliability, performance, and usability.
