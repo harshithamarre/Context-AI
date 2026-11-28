@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "ContextAI", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/main.py", "console": "integratedTerminal" },
+    { "name": "ContextAI (debug logging, show window)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/main.py", "args": ["--debug", "--show"], "console": "integratedTerminal" },
+    { "name": "ContextAI doctor", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/main.py", "args": ["--doctor"], "console": "integratedTerminal" }
+  ]
+}
