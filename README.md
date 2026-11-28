@@ -1,198 +1,331 @@
-# ContextAI – Context-Aware Voice Assistant
+# SVARA AI – Context-Aware Voice Assistant
 
-A voice-first Windows desktop assistant that lives in the system tray. Press a global shortcut
-(default **Ctrl + Shift + Space**) in *any* application. ContextAI captures the screen, listens to
-your question, sends both to Google Gemini, and shows the answer in a small floating window,
-without switching applications.
+**SVARA AI** is a voice-first Windows desktop assistant designed to help users interact with information on their screen using natural voice commands. It runs in the background through the system tray and allows users to ask questions about their current screen without switching between applications.
 
-> **Example:** a student has an aptitude question open in a PDF, presses the shortcut and says
-> "Explain how to solve this step by step". The answer appears next to the PDF.
+Press a global keyboard shortcut (`Ctrl + Shift + Space` by default), let SVARA capture the relevant screen context, ask a question through your microphone, and receive an AI-generated response in a floating window.
+
+> **Example:** Imagine you are reading a PDF containing a complex aptitude problem. Instead of switching applications or manually typing the question, press the shortcut and ask SVARA to explain the problem step by step. The assistant uses the screen context and your voice input to generate a relevant response.
+
+**Project Status:** Work in Progress 🚧
+
+---
 
 ## Features
 
-- Runs in the background with a tray icon; configurable global shortcut (Win32 `RegisterHotKey`)
-- Screen context: active monitor, all monitors, or a **selected region**; never captured without activation
-- Voice input with **Faster-Whisper** (English), silence detection, stop/cancel, editable transcript
-- Multimodal **Gemini** answers using screenshot + transcript + conversation history; follow-ups keep context
-- Floating, always-on-top, resizable dark window with listening meter, busy bar, copy button, text input
-- Optional spoken answers (**pyttsx3**, offline) with mute and a Stop button
-- Settings dialog: shortcut, microphone, speech model size/device, Gemini model, voice, capture, privacy
-- Privacy by design: clear capture/microphone indicators, nothing saved unless you enable it, API key never shown or logged
-- The assistant's own window is excluded from screenshots
+### 1. Voice-Based Interaction
+- Global keyboard shortcut to activate the assistant.
+- Voice input using Faster-Whisper speech recognition.
+- Automatic silence detection.
+- Editable speech transcripts.
+- Option to stop or cancel recording.
 
-## Technology
+### 2. Screen Context Awareness
+- Captures the active monitor, multiple monitors, or a selected screen region.
+- Uses screenshots as contextual input for AI responses.
+- Screen capture happens only when explicitly activated.
+- Excludes the assistant's own window from screenshots.
 
-Python 3.11+, PySide6, MSS, Faster-Whisper, `google-genai` (Gemini), Pillow, sounddevice, pyttsx3,
-python-dotenv, PyInstaller. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map.
+### 3. AI-Powered Responses
+- Multimodal AI processing using Google Gemini.
+- Understands both text prompts and screen captures.
+- Supports multi-turn conversations and contextual follow-up questions.
+- Configurable AI model selection.
+- Backend architecture supports Gemini and OpenAI-compatible inference providers.
 
-## Requirements
+### 4. Floating Assistant Interface
+- Always-on-top, resizable floating window.
+- Dark-themed interface.
+- Listening indicator and activity meter.
+- Copy responses and enter questions through text.
+- Conversation controls and response management.
 
-- Windows 10 (2004+) or 11. Other OSes can run the tests and `--doctor`, but the global shortcut is Windows-only.
-- Python **3.11, 3.12 or 3.13** (3.13 is confirmed working).
-- A Gemini API key: <https://aistudio.google.com/apikey>
-- Internet access on first run: Faster-Whisper downloads the speech model once (base.en ≈ 145 MB).
+### 5. Text-to-Speech
+- Optional spoken AI responses using pyttsx3.
+- Mute and stop-speaking controls.
+- Supports offline speech synthesis.
 
-## Setup (Windows PowerShell)
+### 6. Settings and Privacy
+- Configurable global keyboard shortcut.
+- Microphone and speech model settings.
+- AI model configuration.
+- Screen capture and privacy controls.
+- API credentials stored through environment variables.
+- Sensitive credentials are redacted from application logs.
+
+### 7. Dedicated AI Backend
+SVARA includes a FastAPI backend that separates AI processing from the desktop application.
+
+- Supports Google Gemini and OpenAI-compatible providers.
+- Handles multimodal requests containing text, screenshots, and conversation history.
+- Bearer-token authentication.
+- Error handling for rate limits, timeouts, and unavailable models.
+- Processes prompts and screenshots in memory without storing them in a database.
+
+---
+
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Programming Language | Python |
+| Desktop UI | PySide6 |
+| Backend | FastAPI |
+| AI Integration | Google Gemini, OpenAI-compatible APIs |
+| Speech Recognition | Faster-Whisper |
+| Text-to-Speech | pyttsx3 |
+| Screen Capture | MSS |
+| Audio Processing | sounddevice |
+| Image Processing | Pillow |
+| Configuration | python-dotenv |
+| Testing | pytest |
+| Packaging | PyInstaller |
+
+---
+
+## Project Architecture
+
+SVARA is organized into separate modules to keep the desktop application, AI processing, backend, and user interface maintainable.
+
+```text
+SVARA/
+│
+├── app/                  # Application controller, tray, hotkeys,
+│                         # settings and background workers
+│
+├── backend/              # FastAPI backend and AI providers
+│   ├── providers/        # Gemini and OpenAI-compatible providers
+│   └── tests/            # Backend tests
+│
+├── core/                 # Core functionality
+│   ├── ai_engine.py
+│   ├── audio_recorder.py
+│   ├── speech_recognition.py
+│   ├── screen_capture.py
+│   ├── conversation.py
+│   └── text_to_speech.py
+│
+├── ui/                   # Floating window and UI components
+│
+├── assets/               # Application icons and resources
+│
+├── docs/                 # Architecture documentation
+│
+├── tests/                # Application test suite
+│
+├── tools/                # Utility scripts
+│
+├── main.py               # Application entry point
+├── requirements.txt      # Runtime dependencies
+├── requirements-dev.txt  # Development dependencies
+├── pyproject.toml        # Project configuration
+├── .env.example          # Desktop environment template
+└── .gitignore
+```
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Windows 10 (version 2004 or later) or Windows 11.
+- Python 3.11, 3.12, or 3.13.
+- Google Gemini API key.
+- Internet connection for initial speech model download.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/harshithamarre/SVARA.git
+cd SVARA
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
 
 ```powershell
-# 1. Check Python version (3.11, 3.12 or 3.13 required)
-python --version
-
-# 2. Go to the project folder
-cd C:\path\to\contextai
-
-# 3. Create and activate a virtual environment (recommended)
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-#   If activation is blocked:  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
-# 4. Install dependencies
+If PowerShell blocks activation:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+### 3. Install Dependencies
+
+```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt          # runtime
-# pip install -r requirements-dev.txt    # also tests + PyInstaller
+pip install -r requirements.txt
+```
 
-# 5. Configure the Gemini API key
+For development and testing:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+### 4. Configure Environment Variables
+
+Create the desktop application's environment file:
+
+```powershell
 Copy-Item .env.example .env
-notepad .env                              # set GEMINI_API_KEY (and optionally GEMINI_MODEL)
+```
 
-# 6. Check everything is in place
-python main.py --doctor
-python main.py --doctor --check-api       # also sends one tiny request to Gemini
+Open `.env` and configure the required values.
 
-# 7. Run
+The desktop application uses the HTTP backend configuration by default:
+
+```env
+AI_PROVIDER=http_backend
+BACKEND_URL=http://127.0.0.1:8000/api/ask
+BACKEND_API_KEY=your_backend_api_key
+```
+
+### 5. Configure the Backend
+
+Install backend dependencies:
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+Create the backend environment file:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Configure your backend credentials:
+
+```env
+BACKEND_API_KEY=your_backend_api_key
+AI_BACKEND_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_supported_gemini_model
+```
+
+Use the same backend API key in the desktop and backend environment configurations.
+
+### 6. Start the Backend
+
+From the project root:
+
+```bash
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+### 7. Start SVARA AI
+
+Open another terminal, activate the virtual environment, and run:
+
+```bash
 python main.py
 ```
 
-`.env` is searched in the current folder, next to `main.py`/the `.exe`, and in `%APPDATA%\ContextAI`.
-`GEMINI_MODEL` may be any current Gemini model that accepts images; if left as the placeholder,
-the built-in default `gemini-2.5-flash` is used. Model names change over time, so confirm in Google's documentation.
+The application should start with its system tray interface.
 
-## Using it
+**Important:** Never upload your actual `.env` files or API credentials to GitHub. Only the `.env.example` templates should be committed.
 
-1. Start `python main.py`. A tray icon appears (look in the `^` overflow area). It is a violet/blue rounded square with three bars.
-2. Open any PDF, browser, editor, or document.
-3. Press **Ctrl + Shift + Space**. The screen is captured (thumbnail and caption confirm it), the window opens, the microphone turns on (red meter).
-4. Ask your question. Recording stops after a pause (or click the ■ button).
-5. The recognised text appears in the box. It is sent after a short countdown. **Edit it** or press **Esc** to stop the countdown.
-6. Read the answer; ask follow-ups by voice (🎤) or typing. Pressing the shortcut again re-captures the screen and keeps the conversation.
-7. **✕** or **Esc** closes the window and ends the session (screenshot and history are discarded).
+---
 
-Window controls: 🔊 speak answers · ＋ new conversation · ⚙ settings · *Recapture* · *Select region* ·
-*Include screen* (untick to ask without a screenshot) · *Copy answer* · *Cancel* · *Stop speaking*.
-Tray menu: Ask, Select region, Settings, Open logs folder, Quit.
+## Running Tests
 
-## Testing
+SVARA includes automated tests for its application modules and backend.
 
-```powershell
-pip install -r requirements-dev.txt
-python -m pytest                    # everything (headless, no microphone or API key needed)
-python -m pytest tests\test_ai_engine.py -v
-python -m pytest tests\test_audio.py
-python -m pytest tests\test_screen_capture.py
-python -m pytest tests\test_pipeline.py     # whole workflow with fake hardware/network
-python -m pyflakes .                         # static check for import/name errors
+Run the complete test suite:
+
+```bash
+python -m pytest
 ```
 
-Manual checklist (needs real hardware, so run once on your machine):
+Run backend tests:
 
-| # | Check | How |
-|---|---|---|
-| 1 | Launches | `python main.py` – tray icon appears, no errors in the console |
-| 2 | Tray works | Right-click the icon: Ask / Settings / Quit |
-| 3 | Shortcut works elsewhere | Focus Notepad or a browser, press Ctrl+Shift+Space – window appears |
-| 4 | Capture | Thumbnail matches the screen; the assistant window is *not* in it |
-| 5 | Microphone | Meter moves while you talk |
-| 6 | Speech recognition | Transcript matches what you said |
-| 7 | Gemini gets both | Ask "What is the title of this page?" and get a screen-specific answer |
-| 8 | Follow-up | Ask "and the next one?" without re-explaining |
-| 9 | Responsiveness | Drag/resize the window while it says *Thinking* |
-| 10 | TTS | Click 🔊, ask something, hear the answer; *Stop speaking* works |
-
-## Verification status (honest summary)
-
-Built and checked in a **Linux sandbox without a Windows desktop, microphone, or Gemini credentials**.
-
-| Area | Status |
-|---|---|
-| Syntax, imports, static analysis (`compileall`, `pyflakes`) | ✅ Clean |
-| Automated tests: 100+ (settings, capture, audio logic, speech wrapper, Gemini request building and error handling, conversation, TTS, hotkey parsing, UI, full controller pipeline) | ✅ Pass |
-| App launches (headless Qt), `--doctor`, missing-key / offline-model / no-microphone error paths | ✅ Verified |
-| Real MSS screen capture (under a virtual X display) | ✅ Verified on Linux; same API on Windows |
-| pyttsx3 with a real engine (espeak) | ✅ Engine creation/voices only; nothing audible was heard |
-| **Real Gemini API call** (needs your key) | ❌ **Not tested.** Request building and error handling are tested against a fake client |
-| **Real Faster-Whisper transcription** (needs model download) | ❌ **Not tested.** The wrapper is tested with a fake model |
-| **Real microphone recording** | ❌ **Not tested.** Silence detection and the recorder loop are tested with synthetic audio and a fake stream |
-| **Global shortcut (`RegisterHotKey`), tray icon, capture exclusion, Windows SAPI5 voice** | ❌ **Not testable off Windows.** Code follows the Win32 API; please run the manual checklist |
-| **PyInstaller executable** | ❌ **Not built.** `build_exe.ps1` is provided but unverified |
-
-If something in the untested rows fails, `python main.py --debug` and the log file (tray → *Open logs folder*)
-will show why. Please fix it before relying on it.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `GEMINI_API_KEY is not set` | Create `.env` from `.env.example`, add the key, restart. Run `python main.py --doctor`. |
-| "Gemini rejected the API key" | Key typo, or the Gemini API is not enabled for it. Create a fresh key in AI Studio. |
-| "model … was not found" | Set `GEMINI_MODEL` in `.env` (or Settings → Gemini model) to a current image-capable model. |
-| Rate limit / quota | Wait a moment, or check your quota in AI Studio. |
-| Shortcut does nothing / "already used by another application" | Another app owns it. Choose another in Settings (e.g. `ctrl+alt+a`). |
-| "I didn't hear anything" | Pick the right microphone in Settings; check Windows *Settings → Privacy & security → Microphone → Let desktop apps access your microphone*. |
-| First answer is slow to start | The Whisper model is downloading/loading. Keep *Load the speech model at startup* on, or use `tiny.en`. |
-| "Could not load the speech model" | No internet on first run, or a CUDA problem: set *Run speech model on* to `cpu`. |
-| Speech is inaccurate | Use `small.en` (slower), reduce background noise, or fix the transcript before it sends. |
-| No spoken answer | Click 🔊; check Windows has a voice installed (Settings → Time & language → Speech). |
-| Window shows up in screenshots | Capture exclusion needs Windows 10 2004+. On older versions ContextAI hides the window for a moment while capturing. |
-| `PortAudio library not found` | `pip install --force-reinstall sounddevice` |
-| Install errors for `av`/`ctranslate2` | Use Python 3.11 or 3.12, update pip, and retry. |
-| App already running | Only one instance runs; check the tray. |
-| Blank/garbled text | Install the *Segoe UI* font (default on Windows). |
-
-Files: settings `%APPDATA%\ContextAI\settings.json`, logs `%APPDATA%\ContextAI\logs\contextai.log`.
-Screenshots/recordings go to `%APPDATA%\ContextAI\captures` **only** if enabled in Settings → Privacy.
-
-## Privacy
-
-- The screen is captured **only** after you press the shortcut or use a button; there is no background monitoring.
-- The screenshot and your question are sent to Google's Gemini API. Avoid using ContextAI with sensitive content you would not send to Google.
-- Screenshots and audio are kept in memory only. Closing the window discards them (unless *save to disk* is on).
-- The API key is read from `.env`, hidden from the UI, and redacted from logs.
-- Speech recognition runs locally; only text (and the screenshot) leaves your machine.
-
-## Package as a Windows executable
-
-```powershell
-pip install -r requirements-dev.txt
-.\build_exe.ps1
-# Result: dist\ContextAI\ContextAI.exe  (put .env next to it)
-```
-This script is untested (see Verification status). If the exe misses a module, add `--collect-all <package>`.
-
-## Project structure
-
-```
-contextai/
-  main.py                 entry point (--doctor, --show, --debug)
-  app/                    controller, tray, hotkey, workers, region overlay, settings, diagnostics
-  core/                   screen capture, audio, speech, AI, conversation, TTS (no Qt)
-  ui/                     floating window, settings dialog, theme, icons, components/
-  assets/icons/           generated icons (tools/generate_icons.py)
-  tests/                  pytest suite
-  docs/ARCHITECTURE.md    layers, data flow, extension points
-  requirements*.txt  .env.example  pyproject.toml  build_exe.ps1
+```bash
+python -m pytest backend/tests/ -v
 ```
 
-## Continue in Google Antigravity (or any VS Code–style editor)
+Run individual test modules:
 
-1. *File → Open Folder…* and choose the `contextai` folder.
-2. Create the venv (setup steps above); select `.venv\Scripts\python.exe` as the interpreter.
-3. Pytest is preconfigured (`.vscode/settings.json`); launch configs are in `.vscode/launch.json`.
-4. Point the agent at `docs/ARCHITECTURE.md`. It states the layering rule, threading rules and privacy invariants to preserve.
+```bash
+python -m pytest tests/test_ai_engine.py -v
+python -m pytest tests/test_audio.py
+python -m pytest tests/test_screen_capture.py
+python -m pytest tests/test_pipeline.py
+```
 
-## Known limitations
+Some features require manual verification on Windows with actual hardware, microphone access, and API credentials.
 
-- English only by default (multilingual needs a non-`.en` Whisper model and a language setting).
-- Silence detection is energy-based; in noisy rooms use the ■ button to end recording.
-- Answers are not streamed; the full reply appears when Gemini finishes.
-- Math is shown as plain text (no LaTeX rendering).
-- Some protected content (DRM video, secure desktop/UAC prompts) may capture as black.
+---
+
+## Privacy and Security
+
+SVARA is designed with user-controlled screen capture and microphone access.
+
+- Screen capture is initiated explicitly by the user.
+- Microphone recording is activated during an assistant session.
+- Screenshots and audio are processed in memory rather than automatically saved.
+- AI requests containing screenshots and prompts are sent to the configured AI backend.
+- Backend authentication uses bearer tokens.
+- API keys are loaded through environment variables.
+- Sensitive credentials are not intended to be exposed in application logs.
+
+Users should avoid sending confidential screen content to external AI providers.
+
+---
+
+## Development Status
+
+SVARA AI is currently under active development.
+
+The repository includes the desktop application, AI backend, voice processing, screen capture, floating interface, and automated tests.
+
+However, not every feature has been verified on real Windows hardware.
+
+Areas requiring further testing and improvement include:
+
+- Real-world microphone recording and speech recognition.
+- End-to-end Gemini API integration.
+- Windows global keyboard shortcut and system tray behaviour.
+- Screen capture exclusion and privacy behaviour.
+- Text-to-speech output on Windows.
+- Windows executable packaging and distribution.
+
+Features and implementation details may change as development progresses.
+
+---
+
+## Future Improvements
+
+Planned development areas include:
+
+- Improving speech recognition accuracy and responsiveness.
+- Expanding multilingual voice interaction.
+- Improving contextual understanding and conversation handling.
+- Enhancing the floating assistant interface.
+- Improving backend scalability and provider flexibility.
+- Completing Windows executable packaging.
+- Expanding automated and real-world testing.
+
+---
+
+## Contributing
+
+SVARA AI is an ongoing development project.
+
+Suggestions, bug reports, and contributions are welcome. If you find an issue or have an improvement idea, feel free to open a GitHub issue.
+
+---
+
+## License
+
+A license has not yet been selected for this project.
+
+---
