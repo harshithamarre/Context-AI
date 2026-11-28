@@ -302,7 +302,33 @@ Features and implementation details may change as development progresses.
 
 ---
 
-## Future Improvements
+## 🚧 Development Status
+
+SVARA AI is currently under active development. The core desktop assistant functionality has been implemented, and further improvements are being made to enhance reliability, performance, and usability.
+
+### ✅ Implemented Features
+
+- Voice-based interaction using Faster-Whisper.
+- Global keyboard shortcut to activate the assistant.
+- Screen capture with support for active monitor, all monitors, and selected regions.
+- Context-aware question answering using screenshots and voice transcripts.
+- Gemini API integration through a modular backend.
+- FastAPI backend with API-key authentication.
+- Floating assistant window with text input and response display.
+- System tray integration.
+- Conversation history support.
+- Optional text-to-speech output.
+- Privacy controls and configurable settings.
+
+### 🔄 Currently Under Development
+
+- Improving speech recognition accuracy and reliability.
+- Enhancing context-aware response quality.
+- Improving error handling and backend stability.
+- Testing the complete application workflow on Windows.
+- Refining the user interface and overall user experience.
+
+### 🔮 Future Improvements
 
 Planned development areas include:
 
@@ -313,6 +339,8 @@ Planned development areas include:
 - Improving backend scalability and provider flexibility.
 - Completing Windows executable packaging.
 - Expanding automated and real-world testing.
+
+**Note:** Some features are implemented but still require further testing. The project is not yet considered a stable production release.
 
 ---
 
