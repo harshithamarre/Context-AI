@@ -1,6 +1,6 @@
-# SVARA AI – Context-Aware Voice Assistant
+# CONTEXT AI – Context-Aware Voice Assistant
 
-**SVARA AI** is a voice-first Windows desktop assistant designed to help users interact with information on their screen using natural voice commands. It runs in the background through the system tray and allows users to ask questions about their current screen without switching between applications.
+**CONTEXT AI** is a voice-first Windows desktop assistant designed to help users interact with information on their screen using natural voice commands. It runs in the background through the system tray and allows users to ask questions about their current screen without switching between applications.
 
 Press a global keyboard shortcut (`Ctrl + Shift + Space` by default), let SVARA capture the relevant screen context, ask a question through your microphone, and receive an AI-generated response in a floating window.
 
